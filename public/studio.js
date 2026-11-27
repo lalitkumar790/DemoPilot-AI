@@ -1,0 +1,10 @@
+'use strict';
+// Pure helpers shared with tests, no browser services or uploads.
+(function(root){
+ function clock(ms){const s=Math.max(0,Math.round(ms));return String(Math.floor(s/3600000)).padStart(2,'0')+':'+String(Math.floor(s/60000)%60).padStart(2,'0')+':'+String(Math.floor(s/1000)%60).padStart(2,'0')+'.'+String(s%1000).padStart(3,'0')}
+ function chapters(scenes){let t=0;return scenes.map(s=>{const line=clock(t*1000).slice(0,8)+' '+String(s.title).replace(/[\r\n]/g,' ');t+=s.seconds;return line}).join('\n')}
+ function vtt(cues){return 'WEBVTT\n\n'+cues.filter(c=>c.end>c.start&&String(c.text).trim()).map(c=>clock(c.start)+' --> '+clock(c.end)+'\n'+String(c.text).replace(/-->/g,'→').replace(/[<>&]/g,x=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[x])).replace(/[\r\n]+/g,' ')+'\n').join('\n')}
+ function speechStats(text,seconds){const words=String(text).trim().split(/\s+/).filter(Boolean).length,wpm=seconds>0?Math.round(words*60/seconds):0;return {words,wpm,feedback:words===0?'No transcript supplied.':wpm>170?'Consider slowing down for technical details.':wpm<90?'Consider reducing long pauses if appropriate.':'Pace is within a common presentation range.'}}
+ function validateObservation(o){if(!o||typeof o!=='object')throw Error('Observation required');const url=new URL(o.url);if(url.protocol!=='https:'||url.username||url.password)throw Error('Public HTTPS source required');if(!['passed','failed','not-tested'].includes(o.outcome))throw Error('Invalid outcome');const action=String(o.action||'').trim(),observed=String(o.observed||'').trim();if(!action||!observed||action.length>500||observed.length>1000)throw Error('Action and observed result required');return {url:url.href,action,observed,outcome:o.outcome,provenance:'User/agent reported; not independently verified'}}
+ const api={clock,chapters,vtt,speechStats,validateObservation};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.Studio=api;
+})(typeof globalThis!=='undefined'?globalThis:this);

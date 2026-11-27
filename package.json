@@ -1,10 +1,10 @@
 {
   "name": "demopilot-ai",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "scripts": {
     "test": "node --test",
-    "build": "node --test"
+    "build": "node --check public/app.js && node --check public/studio.js && node --test"
   },
   "engines": {
     "node": "22.x"

@@ -4,7 +4,7 @@
   "outputDirectory": "public",
   "functions": {
     "api/review.js": {
-      "maxDuration": 30
+      "maxDuration": 60
     }
   },
   "headers": [
