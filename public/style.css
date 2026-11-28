@@ -2,3 +2,5 @@
 .analysis{margin-top:22px;border-top:1px solid var(--border);padding-top:14px}summary{cursor:pointer;color:var(--accent)}.panel input[type=password]{font-family:monospace}#floatingSay{font-size:22px}#floatingShow{color:var(--muted)}
 
 .companion{border:1px solid var(--border);padding:12px;border-radius:10px;margin:14px 0}.companion a,#captureList a{color:var(--accent)}#captureList{max-height:420px;overflow:auto}#sceneTarget{overflow-wrap:anywhere}#captureReview[hidden]{display:none}#captureReview{margin-top:18px}#captureList details{border-bottom:1px solid var(--border);padding:8px 0}.scene button{margin:8px 0;display:block}
+
+.ai-choice{border:1px solid var(--border);padding:12px;border-radius:10px;margin:14px 0}#interactionReview{margin:10px 0;padding:12px;border:1px solid var(--border);border-radius:10px}#interactionDiff{max-height:200px;overflow:auto}

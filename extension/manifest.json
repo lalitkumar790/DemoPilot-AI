@@ -1,11 +1,12 @@
 {
   "manifest_version": 3,
   "name": "DemoPilot Browser Companion",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Inspect user-approved rendered project pages and guide the demo in a separate tab.",
   "permissions": [
     "scripting",
-    "activeTab"
+    "activeTab",
+    "storage"
   ],
   "host_permissions": [
     "https://demopilot-ai.vercel.app/*"
