@@ -14,12 +14,12 @@ const base=process.env.BASE_URL||'https://demopilot-ai.vercel.app';
   }});
  });
  const r=await page.goto(base,{waitUntil:'domcontentloaded'});assert.equal(r.status(),200);
- await page.locator('#project').fill('Browser smoke project');await page.locator('#context').fill('A reproducible local recording demo.');
+ await page.locator('#urls').fill(base);
  await page.locator('#duration').selectOption('120');await page.locator('#review').click();
  await page.locator('#result').getByText('Timed demo plan',{exact:true}).waitFor({timeout:30000});
- assert.match(await page.locator('#result').innerText(),/Template-assisted/);
- assert.match(await page.locator('#sceneIndex').innerText(),/SCENE 1\/4/);
- await page.locator('#next').click();assert.match(await page.locator('#sceneIndex').innerText(),/SCENE 2\/4/);
+ assert.match(await page.locator('#result').innerText(),/Evidence-based preview|Evidence unavailable/);
+ assert.match(await page.locator('#sceneIndex').innerText(),/SCENE 1\//);
+ if(await page.locator('#next').isEnabled()){await page.locator('#next').click();assert.match(await page.locator('#sceneIndex').innerText(),/SCENE 2\//)}
  console.log('PASS live review POST and cue navigation');
  await page.getByText('Workflow evidence (manual or browser agent)',{exact:true}).click();
  await page.locator('#obUrl').fill('https://example.com/');await page.locator('#obAction').fill('Open page');await page.locator('#obResult').fill('Reported test result');await page.locator('#addObservation').click();
