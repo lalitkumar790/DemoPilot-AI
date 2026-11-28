@@ -38,9 +38,9 @@ function makePrompt(data,report){
  async function generate(brief,report,session){
   const compact={...report,evidence:report.evidence.slice(0,4).map(e=>({...e,text:e.text.slice(0,2400),controls:(e.controls||[]).slice(0,14),headings:(e.headings||[]).slice(0,8)}))};
   const prompt=makePrompt(brief,compact).map(m=>m.content).join('\n');
-  const raw=await session.prompt(prompt,{responseConstraint:schema,signal:AbortSignal.timeout(90000)});
+  let fresh=null;try{if(typeof session.clone==='function')fresh=await session.clone();const raw=await (fresh||session).prompt(prompt,{responseConstraint:schema,signal:AbortSignal.timeout(90000)});
   if(typeof raw!=='string'||raw.length>40000)throw Error('Invalid local model output');
-  return normalizePlan(JSON.parse(raw),report.evidence,Number(brief.duration||180));
+  return normalizePlan(JSON.parse(raw),report.evidence,Number(brief.duration||180));}finally{fresh?.destroy?.()}
  }
  const api={availability,create,generate,normalizePlan,schema};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.LocalDirectorAI=api;

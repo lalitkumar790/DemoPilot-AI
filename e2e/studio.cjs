@@ -5,7 +5,7 @@ const base=process.env.BASE_URL||'https://demopilot-ai.vercel.app';
  const browser=await chromium.launch({headless:true,args:['--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream']});
  try{
  const page=await browser.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.addInitScript(()=>{
+ await page.addInitScript(()=>{Object.defineProperty(window,'LanguageModel',{value:undefined,configurable:true});
   // Simulate user-approved screen sharing in headless CI. This is not a native picker test.
   Object.defineProperty(navigator.mediaDevices,'getDisplayMedia',{configurable:true,value:async()=>{
     const c=document.createElement('canvas');c.width=640;c.height=360;const x=c.getContext('2d');let n=0;
@@ -33,5 +33,13 @@ const base=process.env.BASE_URL||'https://demopilot-ai.vercel.app';
  console.log('PASS simulated screen capture, pause/resume, stop and nonempty local recording');
  const api=await page.request.post(base+'/api/review',{data:{project:'SSRF guard',urls:['https://127.0.0.1'],duration:120,explore:false}});assert.equal(api.status(),200);const data=await api.json();assert.equal(data.evidence.length,0);assert.equal(data.errors.length,1);
  console.log('PASS live private URL rejection');assert.deepEqual(errors,[]);
+ const aiPage=await browser.newPage();const aiErrors=[];aiPage.on('pageerror',e=>aiErrors.push(e.message));
+ await aiPage.addInitScript(()=>{
+  Object.defineProperty(window,'LanguageModel',{configurable:true,value:{availability:async()=> 'available',create:async()=>({prompt:async()=>JSON.stringify({summary:'Mock model saw the actual interface.',findings:[],gaps:['Validate the output'],questions:['What happens?'],scenes:[{title:'AI opening',say:'Hello. I will show this interface.',show:'Open the visible page',seconds:60,source:null,targetLabel:null},{title:'AI close',say:'Thank you for watching.',show:'Summarize the visible result',seconds:60,source:null,targetLabel:null}]})})}});
+ });
+ await aiPage.goto(base,{waitUntil:'domcontentloaded'});await aiPage.getByText('On-device AI ready — real AI is the default when no cloud key is selected.',{exact:true}).waitFor();
+ await aiPage.locator('#urls').fill(base);await aiPage.locator('#duration').selectOption('120');await aiPage.locator('#explore').uncheck();await aiPage.locator('#review').click();
+ await aiPage.getByText('AI-assisted • Chrome on-device model',{exact:true}).waitFor({timeout:30000});assert.match(await aiPage.locator('#say').innerText(),/Hello/);
+ console.log('PASS keyless AI UI path with mocked browser model (not live inference)');assert.deepEqual(aiErrors,[]);await aiPage.close();
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

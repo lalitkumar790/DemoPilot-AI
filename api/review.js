@@ -5,7 +5,7 @@ const {createLimiter}=require('../lib/limits');
 const allow=createLimiter();
 module.exports=async(req,res)=>{
  res.setHeader('Cache-Control','no-store');
- if(req.method==='GET')return res.status(200).json({ok:true,version:'0.5.0',mode:'URL-first director; on-device or optional user-key AI',model:MODEL,browserRendering:'local companion',rateLimit:'warm instance'});
+ if(req.method==='GET')return res.status(200).json({ok:true,version:'0.5.1',mode:'URL-first director; on-device or optional user-key AI',model:MODEL,browserRendering:'local companion',rateLimit:'warm instance'});
  if(req.method!=='POST')return res.status(405).json({error:'Method not allowed'});
  try{
   const origin=req.headers.origin;
